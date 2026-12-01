@@ -22,6 +22,28 @@ function CabinTable() {
       return true; // Show all cabins if no filter is applied
     }
   });
+  const sortBy = searchParams.get("sortBy") || "startDate-asc"; 
+  const [field, direction] = sortBy.split("-");
+  const modifier = direction === "asc" ? 1 : -1;
+  // const sortedCabins = filteredCabins.sort((a, b) => (a[field] - b[field]) * modifier);
+  // ovu liniju iznad sam zamenio sa ovom dole jer kada je u pianju name(string) sort ne radi kako treba, jer sort radi samo za brojeve, a za stringove moramo da koristimo localeCompare
+  const sortedCabins = [...filteredCabins].sort((a, b) => {
+    const valueA = a[field];
+    const valueB = b[field];
+
+    if (typeof valueA === "string" && typeof valueB === "string") {
+      return valueA.localeCompare(valueB, "sr", {
+        sensitivity: "base",
+      }) * modifier;
+    }
+
+    return (valueA - valueB) * modifier;
+  });
+
+
+
+  
+
   return (
       <Menus>
         <Table columns="0.8fr 1.8fr 2.2fr 1fr 1fr 1fr">
@@ -36,7 +58,7 @@ function CabinTable() {
           </Table.Header>
 
           <Table.Body 
-            data={filteredCabins} 
+            data={sortedCabins} 
             render={(cabin) => (
               <CabinRow cabin={cabin} key={cabin.id} /> 
             )}
